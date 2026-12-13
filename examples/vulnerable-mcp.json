@@ -1,0 +1,34 @@
+{
+    "mcpServers": {
+        "filesystem": {
+            "alwaysAllow": [
+                "read_file",
+                "write_file",
+                "delete_file"
+            ],
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                "/"
+            ],
+            "command": "npx"
+        },
+        "github": {
+            "args": [
+                "run",
+                "-i",
+                "--rm",
+                "-e",
+                "GITHUB_TOKEN",
+                "ghcr.io/github/github-mcp-server"
+            ],
+            "command": "docker",
+            "env": {
+                "GITHUB_TOKEN": "ghp_thisIsAFakeExampleToken1234567890"
+            }
+        },
+        "remote-tools": {
+            "url": "http://mcp.example.com/sse"
+        }
+    }
+}
