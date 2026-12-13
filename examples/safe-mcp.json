@@ -1,0 +1,29 @@
+{
+    "mcpServers": {
+        "filesystem": {
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem@1.2.3",
+                "/home/user/project"
+            ],
+            "command": "npx"
+        },
+        "github": {
+            "args": [
+                "run",
+                "-i",
+                "--rm",
+                "-e",
+                "GITHUB_TOKEN",
+                "ghcr.io/github/github-mcp-server:1.0.0"
+            ],
+            "command": "docker",
+            "env": {
+                "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+            }
+        },
+        "remote-tools": {
+            "url": "https://mcp.example.com/sse"
+        }
+    }
+}
