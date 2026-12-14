@@ -1,0 +1,56 @@
+name: mcp-audit
+description: >-
+  Scan MCP (Model Context Protocol) client configs for security issues
+  (unpinned packages, literal secrets, auto-approved tools, shell
+  commands, over-broad filesystem access) and optionally upload SARIF
+  to GitHub code scanning.
+author: jyun-personal
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  paths:
+    description: >-
+      Space-separated MCP config files to scan. Empty = well-known
+      locations (.cursor/mcp.json, .vscode/mcp.json, .mcp.json, ...).
+    required: false
+    default: ""
+  fail-on:
+    description: "Fail the job if a finding at or above this severity exists: info, low, medium, high, critical."
+    required: false
+    default: "high"
+  sarif-file:
+    description: >-
+      If set, write SARIF 2.1.0 results to this path (upload it with
+      github/codeql-action/upload-sarif to see findings in the
+      Security tab). The scan still runs and honors fail-on.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install mcp-audit
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+    - name: Scan MCP configs
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        if [ -n "$INPUT_SARIF_FILE" ]; then
+          mcp-audit scan $INPUT_PATHS --format sarif --fail-on "$INPUT_FAIL_ON" > "$INPUT_SARIF_FILE"
+          status=$?
+          echo "mcp-audit: SARIF written to $INPUT_SARIF_FILE"
+        else
+          mcp-audit scan $INPUT_PATHS --fail-on "$INPUT_FAIL_ON"
+          status=$?
+        fi
+        exit $status

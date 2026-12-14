@@ -49,10 +49,40 @@ mcp-audit scan examples/safe-mcp.json         # clean, exit 0
 Rule references are to the
 [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/).
 
+## GitHub Action
+
+Scan your repo's MCP configs in CI and surface findings in the Security
+tab via SARIF:
+
+```yaml
+name: MCP security
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  mcp-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jyun-personal/mcp-audit@v0.1.0
+        with:
+          fail-on: high
+          sarif-file: mcp-audit.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: mcp-audit.sarif
+```
+
+Inputs: `paths` (space-separated config files; default: well-known
+locations), `fail-on` (default `high`), `sarif-file` (optional).
+SARIF is also available directly: `mcp-audit scan --format sarif`.
+
 ## Roadmap
 
 - [x] MCP client config linter (this release)
-- [ ] GitHub Action + SARIF output for code scanning
+- [x] GitHub Action + SARIF output for code scanning
 - [ ] Tool-description diffing to catch "rug pulls" and hidden instructions
       (including Unicode tag-block concealment)
 - [ ] Static analysis of MCP server source (tool-argument taint into
