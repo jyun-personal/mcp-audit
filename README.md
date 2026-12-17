@@ -16,7 +16,8 @@ over plaintext HTTP.
 ## Quick start
 
 ```bash
-pip install mcp-audit        # or: pipx install mcp-audit
+pip install git+https://github.com/jyun-personal/mcp-audit@v0.1.0
+# or: pipx install git+https://github.com/jyun-personal/mcp-audit@v0.1.0
 mcp-audit scan               # scans well-known config locations
 mcp-audit scan .cursor/mcp.json claude_desktop_config.json
 mcp-audit scan --format json .vscode/mcp.json
